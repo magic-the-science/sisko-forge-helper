@@ -1,0 +1,37 @@
+name: bench-helper
+run-name: bench helper for ${{ inputs.run }}
+# Extra runners for michaelsabramson/sisko-forge-tests engine benches (its enginebench.yml "helper_runners"). All the
+# logic lives in that repo's enginebench.yml on the bench branch; this file only lends this organization's runners.
+on:
+  workflow_dispatch:
+    inputs:
+      run: { required: true }
+      args: { required: true, description: 'base64 JSON of the bench settings' }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    outputs:
+      a: ${{ steps.d.outputs.a }}
+    steps:
+      - id: d
+        env:
+          ARGS: ${{ inputs.args }}
+        run: echo "a=$(printf '%s' "$ARGS" | base64 -d | jq -c .)" >> $GITHUB_OUTPUT
+  play:
+    needs: decode
+    uses: michaelsabramson/sisko-forge-tests/.github/workflows/enginebench.yml@sac-diag
+    with:
+      repo: ${{ fromJson(needs.decode.outputs.a).repo }}
+      ref: ${{ fromJson(needs.decode.outputs.a).ref }}
+      first: ${{ fromJson(needs.decode.outputs.a).first }}
+      runners: ${{ fromJson(needs.decode.outputs.a).runners }}
+      minutes: ${{ fromJson(needs.decode.outputs.a).minutes }}
+      decks: ${{ fromJson(needs.decode.outputs.a).decks }}
+      mode: ${{ fromJson(needs.decode.outputs.a).mode }}
+      flag0: ${{ fromJson(needs.decode.outputs.a).flag0 }}
+      flag1: ${{ fromJson(needs.decode.outputs.a).flag1 }}
+      cand_flags: ${{ fromJson(needs.decode.outputs.a).cand_flags }}
+      flag3: ${{ fromJson(needs.decode.outputs.a).flag3 }}
