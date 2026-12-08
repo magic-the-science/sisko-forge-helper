@@ -22,3 +22,4 @@ jobs:
       first: ${{ fromJson(inputs.first) }}
     secrets:
       MAIN_TOKEN: ${{ secrets.MAIN_TOKEN }}
+      LOG_KEY: ${{ secrets.LOG_KEY }}   # runner logs uploaded encrypted (same secret as the main repo)
