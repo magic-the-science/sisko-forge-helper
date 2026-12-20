@@ -14,4 +14,5 @@ jobs:
     uses: michaelsabramson/sisko-forge-tests/.github/workflows/experiment.yml@main
     with:
       spec: ${{ inputs.spec }}
-    secrets: inherit
+    secrets:
+      BACKEND_TOKEN: ${{ secrets.BACKEND_TOKEN }}   # named: "inherit" does not cross owners (org -> personal repo)
