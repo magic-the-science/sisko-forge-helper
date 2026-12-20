@@ -1,0 +1,17 @@
+name: experiment-helper
+run-name: experiment helper ${{ inputs.spec }}
+# Lends this organization's runners (its own job limit) to michaelsabramson/sisko-forge-tests experiments: one wave
+# per dispatch. All the logic lives in that repo's experiment.yml; this file only calls it.
+on:
+  workflow_dispatch:
+    inputs:
+      spec: { description: 'experiments/<id>.json in michaelsabramson/sisko-forge-tests', required: true }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    uses: michaelsabramson/sisko-forge-tests/.github/workflows/experiment.yml@main
+    with:
+      spec: ${{ inputs.spec }}
+    secrets: inherit
